@@ -1,0 +1,30 @@
+Write-Host ""
+Write-Host " ________  .__   __.   ______    __    __  .______    " -ForegroundColor Red
+Write-Host "|       /  |  \ |  |  /  __  \  |  |  |  | |   _  \   " -ForegroundColor Red
+Write-Host "`---/  /   |   \|  | |  |  |  | |  |  |  | |  |_)  |  " -ForegroundColor Red
+Write-Host "   /  /    |  . `  | |  |  |  | |  |  |  | |   ___/   " -ForegroundColor Red
+Write-Host "  /  /----.|  |\   | |  `--'  | |  `--'  | |  |       " -ForegroundColor Red
+Write-Host " /________||__| \__|  \______/   \______/  | _|       " -ForegroundColor Red
+Write-Host ""
+Write-Host "       Hecho por tu papi znoup ❤️" -ForegroundColor DarkRed
+Write-Host ""
+
+# 🧠 Lógica de lectura del registro BAM
+$bamPath = "HKLM:\SYSTEM\CurrentControlSet\Services\bam\UserSettings"
+
+if (Test-Path $bamPath) {
+    Get-ChildItem -Path $bamPath | ForEach-Object {
+        $userSID = $_.PSChildName
+        $apps = Get-ItemProperty -Path "$bamPath\$userSID"
+        
+        foreach ($property in $apps.PSObject.Properties) {
+            [PSCustomObject]@{
+                UserSID     = $userSID
+                Executable  = $property.Name
+                LastSeen    = [DateTime]::FromFileTimeUtc($property.Value)
+            }
+        }
+    } | Sort-Object LastSeen -Descending | Format-Table -AutoSize
+} else {
+    Write-Host "❌ No se encontró la ruta BAM en el registro. ¿Estás en una versión de Windows que usa BAM?" -ForegroundColor Red
+}
